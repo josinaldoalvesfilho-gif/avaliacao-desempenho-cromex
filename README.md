@@ -10,7 +10,7 @@ Protótipo navegável com dados fictícios. Não use dados reais de colaboradore
 ## Ligar ao Supabase
 
 1. Crie o projeto (região São Paulo) e rode `supabase/01-estrutura.sql` no SQL Editor.
-2. Inclua em `participantes` o e-mail de quem pode entrar.
+2. Inclua em `participantes` o e-mail de quem pode entrar. Crie a pessoa e a senha em Authentication, Users, Add user, porque o envio de e-mail padrão do Supabase só atende a equipe do projeto.
 3. Em Authentication, URL Configuration, informe o endereço do site.
 4. Preencha `config.js` com a URL do projeto e a chave publishable. Nunca use a chave secret.
 

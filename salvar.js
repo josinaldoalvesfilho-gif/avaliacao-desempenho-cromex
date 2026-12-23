@@ -44,27 +44,62 @@
     }
   };
 
+  const campo = (tipo, texto, preenchimento) => {
+    const c = document.createElement('input');
+    c.type = tipo;
+    c.placeholder = texto;
+    c.autocomplete = preenchimento;
+    c.setAttribute('aria-label', texto);
+    c.style.cssText =
+      'width:min(100%,220px);min-height:40px;padding:0 12px;border:1px solid #CBD6E3;border-radius:8px;font:16px Roboto,Arial,sans-serif';
+    return c;
+  };
+
+  // O envio de e-mail padrão do Supabase só atende a equipe do projeto.
+  // As demais pessoas entram com a senha criada em Authentication > Users.
   const pedirLogin = () => {
-    const email = document.createElement('input');
-    email.type = 'email';
-    email.placeholder = 'Seu e-mail';
-    email.setAttribute('aria-label', 'Seu e-mail');
-    email.style.cssText = 'min-height:40px;padding:0 12px;border:1px solid #CBD6E3;border-radius:8px;font:16px Roboto,Arial,sans-serif';
-    const enviar = botao('Receber link de acesso', async () => {
-      if (!email.reportValidity() || !email.value) return;
-      enviar.disabled = true;
+    const email = campo('email', 'Seu e-mail', 'username');
+    const senha = campo('password', 'Sua senha', 'current-password');
+    const itens = [email, senha];
+    const emailValido = () => email.value.trim() && email.reportValidity();
+    const entrar = botao('Entrar', async () => {
+      if (!emailValido() || !senha.value) {
+        mostrar('Preencha o e-mail e a senha.', ...itens);
+        return;
+      }
+      entrar.disabled = true;
+      const { error } = await banco.auth.signInWithPassword({ email: email.value.trim(), password: senha.value });
+      if (!error) {
+        location.reload();
+        return;
+      }
+      entrar.disabled = false;
+      mostrar('Não foi possível entrar. Confira o e-mail e a senha.', ...itens);
+    });
+    const link = botao('Receber link por e-mail', async () => {
+      if (!emailValido()) {
+        mostrar('Preencha o seu e-mail.', ...itens);
+        return;
+      }
+      link.disabled = true;
       const { error } = await banco.auth.signInWithOtp({
         email: email.value.trim(),
         options: { emailRedirectTo: location.origin + location.pathname },
       });
       if (error) {
-        enviar.disabled = false;
-        mostrar('O link não foi enviado. Tente de novo em alguns minutos.', email, enviar);
+        link.disabled = false;
+        mostrar('O link não foi enviado. Entre com a senha ou tente de novo mais tarde.', ...itens);
       } else {
         mostrar('Enviamos um link para o seu e-mail. Abra neste mesmo navegador.');
       }
     });
-    mostrar('Entre para salvar e ver o preenchimento compartilhado.', email, enviar);
+    senha.onkeydown = (ev) => {
+      if (ev.key === 'Enter') entrar.click();
+    };
+    link.style.background = 'transparent';
+    link.style.color = '#0F5CBD';
+    itens.push(entrar, link);
+    mostrar('Entre para salvar e ver o preenchimento compartilhado.', ...itens);
   };
 
   const carregar = async () => {
